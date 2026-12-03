@@ -7,10 +7,10 @@ YZM327 vize projesi. Hocanın verdiği IoS "atomlar ve seçici bir molekül" pro
 sızmışsa (veri kirlenmesi, *benchmark contamination*) model cevabı ezberleyebilir ve test puanı yanıltıcı olur.
 Kirlenme, test sorularından çıkarılan parçaların eğitim korpusunda **birebir** aranmasıyla bulunur (GPT-3: 13 kelimelik
 n-gram; GPT-4: soru başına 3 rastgele 50 karakterlik parça). Bu, binlerce desenin milyonlarca karakterde arandığı bir
-**tam desen eşleştirme** işidir ve en hızlı arama algoritması iş yükünün şekline göre değişir.
+**tam desen eşleştirme** işidir ve optimal (toplam maliyeti en düşük) arama algoritması iş yükünün şekline göre değişir.
 
 **Çözüm.** Dokuz tam eşleştirme atomu, bunlar arasından girdinin şekline (metin uzunluğu, alfabe, desen sayısı ve
-uzunlukları) göre en hızlısını seçen `ExactMatch` molekülü ve bu çekirdeği kullanan `ContaminationDetector`.
+uzunlukları) göre tahmini toplam maliyeti en düşük, yani optimal olanını seçen `ExactMatch` molekülü ve bu çekirdeği kullanan `ContaminationDetector`.
 Node.js 22+, dış bağımlılık yok.
 
 **Docx sözleşmesi aynen korunur.** Atomlar ve molekül şartnamedeki biçimle çalışır: girdi FASTA kayıtları
@@ -122,10 +122,16 @@ GSM8K'den 200 test sorusu ve 1000 eğitim kaydı (MIT lisansı). Kaynaklar ve se
 ## Seçim yöntemi
 
 Maliyet modeli: her atom veri şeklinden işini anlatan özellikler hesaplar (ör. Horspool için k·n / beklenen kayma),
-bunlar kalibrasyonla bulunan katsayılarla çarpılır, en ucuz tahmin seçilir. Uygulanamaz atomlar (ör. 32'den uzun
+bunlar kalibrasyonla bulunan katsayılarla çarpılır, tahmini toplam maliyeti en düşük (optimal) atom seçilir. Uygulanamaz atomlar (ör. 32'den uzun
 desende Shift-Or) hiç seçilmez. Kalibrasyon: 3 alfabe (etiket dizisi σ = 4, normalize metin σ = 37, ham metin/kod
 σ = 95) × 3 metin uzunluğu (10⁴–10⁶) × 5 desen uzunluğu (4–64) × 4 desen sayısı (1, 8, 64, 512) = 180 vaka; her ölçüm
 ısınma turu + en az 3 tekrarın medyanı.
+
+**Optimal, en hızlı değil.** Molekül "en hızlı" atomu seçmez, seçemez de: hangisinin en hızlı olduğunu kesin bilmek
+için bütün atomları çalıştırmak gerekir ve bu tek bir aramadan pahalıdır. Bunun yerine her atomun toplam maliyetini (ön işleme +
+arama + çıktı) çalıştırmadan tahmin eder ve en düşüğünü seçer; karar vermenin kendisi de bir maliyettir. Doğrulamadaki
+"ölçülen en hızlıyla aynı" oranı yalnızca bu optimal seçimin isabetini ölçer: bütün atomlar sonradan gerçekten çalıştırılıp
+seçilenin en hızlı çıkıp çıkmadığına bakılır.
 
 Doğrulama iki ayrı kümeyle yapıldı: ilk modelin hataları birinci kümede bulundu ([`validation_v1.md`](bench/results/validation_v1.md)),
 model düzeltildi (tablolar desen alfabesi σ_p ile; Aho-Corasick'e düğüm başına maliyet), katsayılar yalnızca kalibrasyon

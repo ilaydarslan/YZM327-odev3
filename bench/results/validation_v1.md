@@ -3,7 +3,7 @@
 Makine: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz (8 çekirdek), win32 10.0.26200, Node v24.14.0, 2026-11-24T13:03:05.127Z.
 Vaka sayısı: 120, küme 1 (tohum 20261124), İLK MODEL (σ_p ve Aho-Corasick düğüm maliyeti düzeltmelerinden önce) (kalibrasyonda kullanılmayan tohumlar, ızgara arası değerler, yeni alfabeler).
 
-| Politika | En hızlıyı seçme | %10 içinde | Geometrik ort. yavaşlama | En kötü yavaşlama | Toplam / en iyi |
+| Politika | Ölçülen en hızlıyla aynı | %10 içinde | Geometrik ort. yavaşlama | En kötü yavaşlama | Toplam / en iyi |
 | --- | --- | --- | --- | --- | --- |
 | hep WuManberSearch | 76.7% | 88.3% | 1.045 | 2.432 (val-116) | 1.070 |
 | ExactMatch (auto) | 80.0% | 89.2% | 1.058 | 3.482 (val-3) | 1.054 |

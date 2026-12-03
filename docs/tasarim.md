@@ -6,7 +6,7 @@ Diyagramın görüntüsü: `docs/figures/sinif_diyagrami.png` (`docs/figures/mak
 Proje iki katmandır:
 
 1. **Arama çekirdeği (IoS atom/molekül modeli):** aynı işi yapan 9 tam eşleştirme algoritması (atom) ve girdiye bakıp
-   en hızlısını seçen `ExactMatch` molekülü. Alana bağlı değildir; her metinde çalışır.
+   tahmini toplam maliyeti en düşük (optimal) olanını seçen `ExactMatch` molekülü. Alana bağlı değildir; her metinde çalışır.
 2. **Yapay zekâ uygulaması (kirlenme tespiti):** veriler çekirdeğe `JsonlFastaAdapter` ile bağlanır; `ContaminationDetector`, bir LLM benchmark'ının test sorularının eğitim
    verisinde birebir geçip geçmediğini bu çekirdekle bulur.
 

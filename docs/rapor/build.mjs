@@ -50,7 +50,7 @@ const manyK = stats(R.filter((c) => c.k > 512), auto);
 const subsets =
   `Kalibrasyonda görülmemiş alfabelerde (${newA.n} vaka) molekülün geometrik ortalama yavaşlaması ${tr(newA.geo, 3)}, görülenlerde (${oldA.n} vaka) ${tr(oldA.geo, 3)}; ` +
   `ızgaranın dışındaki uzun desenlerde (m &gt; 64, ${big.n} vaka) ${tr(big.geo, 3)}, ızgaranın dışındaki desen sayısında (k = 1000, ${manyK.n} vaka) ${tr(manyK.geo, 3)}. ` +
-  `Çok desenli vakalarda (k &gt; 1, ${kn.n} vaka) en hızlıyı seçme oranı ${pct(kn.fast)}, tek desenli vakalarda (k = 1, ${k1.n} vaka) ${pct(k1.fast)}. ` +
+  `Çok desenli vakalarda (k &gt; 1, ${kn.n} vaka) seçimin ölçülen en hızlıyla aynı olma oranı ${pct(kn.fast)}, tek desenli vakalarda (k = 1, ${k1.n} vaka) ${pct(k1.fast)}. ` +
   `Allmer kuralı yalnızca tek desen için tasarlandığından adil karşılaştırma k = 1 alt kümesidir: orada kural ${tr(k1a.geo, 3)}, molekül ${tr(k1.geo, 3)} geometrik ortalama yavaşlamada.`;
 
 // Kirlenme deneyi (gerçek iş yükü)

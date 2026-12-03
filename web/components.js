@@ -74,7 +74,7 @@ export const COMPONENTS = {
     },
   },
   'search.exactMatch': {
-    group: 'Arama', title: 'ExactMatch (molekül)', note: 'en hızlı atomu seçer',
+    group: 'Arama', title: 'ExactMatch (molekül)', note: 'optimal (en düşük maliyetli) atomu seçer',
     inputs: [{ name: 'docs', label: 'belgeler', type: 'docs' }, { name: 'patterns', label: 'desenler', type: 'patterns' }],
     output: 'matches',
     config: {

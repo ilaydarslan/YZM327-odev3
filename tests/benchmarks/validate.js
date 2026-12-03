@@ -4,7 +4,7 @@
 //   - ExactMatch (auto, kalibre edilmiş maliyet modeli)
 //   - "her zaman aynı atom" (her atom için ayrı)
 //   - Allmer 2016 kuralı: m < 50 ise bm4DNADS, değilse bm4DNAHMbs (m = ortalama desen uzunluğu)
-// Ölçütler: en hızlıyı seçme oranı, %10 içinde kalma oranı, yavaşlamanın geometrik ortalaması,
+// Ölçütler: optimal seçimin ölçülen en hızlıyla aynı olma oranı (isabet), %10 içinde kalma oranı, yavaşlamanın geometrik ortalaması,
 // en kötü yavaşlama, toplam sürenin en iyiye oranı.
 //
 //   npm run bench           → küme 2 (raporlanan): bench/results/validation.json ve validation.md
@@ -90,7 +90,7 @@ function markdown(info, results, table, label) {
   lines.push(`# Doğrulama sonuçları`, '');
   lines.push(`Makine: ${info.cpu} (${info.cores} çekirdek), ${info.platform}, Node ${info.node}, ${info.date}.`);
   lines.push(`Vaka sayısı: ${results.length}, ${label} (kalibrasyonda kullanılmayan tohumlar, ızgara arası ve dışı değerler, yeni alfabeler).`, '');
-  lines.push('| Politika | En hızlıyı seçme | %10 içinde | Geometrik ort. yavaşlama | En kötü yavaşlama | Toplam / en iyi |');
+  lines.push('| Politika | Ölçülen en hızlıyla aynı | %10 içinde | Geometrik ort. yavaşlama | En kötü yavaşlama | Toplam / en iyi |');
   lines.push('| --- | --- | --- | --- | --- | --- |');
   for (const r of [...table].sort((a, b) => a.geoMeanSlowdown - b.geoMeanSlowdown)) {
     lines.push(`| ${r.policy} | ${pct(r.fastestRate)} | ${pct(r.within10Rate)} | ${num(r.geoMeanSlowdown)} | ${num(r.worstSlowdown)} (${r.worstCase}) | ${num(r.totalRatio)} |`);

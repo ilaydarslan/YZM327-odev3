@@ -1,7 +1,9 @@
 // Molekül: ExactMatch — STRATEGY deseninin "Context"i.
 //
-// Aynı işi (tam eşleştirme) yapan atomlar = stratejiler. Molekül hangisinin en hızlı
-// olacağını girdinin şekline bakarak seçer ve işi ona devreder.
+// Aynı işi (tam eşleştirme) yapan atomlar = stratejiler. Molekül, girdinin şekline bakarak
+// her atomun toplam maliyetini (ön işleme + arama + çıktı) ÇALIŞTIRMADAN tahmin eder ve
+// tahmini maliyeti en düşük, yani OPTİMAL olanı seçip işi ona devreder. "En hızlı"yı kesin
+// bilmek için hepsini çalıştırmak gerekirdi; bu da aramanın kendisinden pahalı olurdu.
 // Atomları tek tek tanımaz; yalnızca ortak arayüzlerini (manifest, selection, process) bilir
 // ve kayıt defterinden alır (DIP: somut sınıflara değil soyutlamaya bağımlı).
 // Bu yüzden yeni bir atom eklemek bu dosyada hiçbir değişiklik gerektirmez.

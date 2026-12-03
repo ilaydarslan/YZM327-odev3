@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Gerçek iş yükü deneyi: GSM8K kirlenme taraması.
 //   1) Repodaki veride (200 test sorusu × 1000 eğitim kaydı), iki yöntemle (13-gram, 3 × 50 karakter):
-//      kirli sorular + bütün atomların arama süresi → molekül gerçek iş yükünde en hızlıyı seçiyor mu?
+//      kirli sorular + bütün atomların arama süresi → molekülün optimal seçimi gerçek iş yükünde de en hızlı çıkıyor mu?
 //   2) İsteğe bağlı: TAM GSM8K (1319 soru × 7473 kayıt). Tek desenli atomlar burada saatler süreceği
 //      için yalnızca dedektörün (molekülün seçtiği atomla) toplam süresi ve bulgular yazılır.
 //

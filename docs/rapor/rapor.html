@@ -5,7 +5,7 @@
 <title>LLM benchmark kirlenmesi tespiti: tam eşleştirme atomları ve seçici ExactMatch molekülü</title>
 <style>
   @page { size: A4; margin: 15mm 16mm 15mm 16mm; }
-  body { font-family: "DejaVu Serif", Georgia, serif; font-size: 9.4pt; line-height: 1.36; color: #111; }
+  body { font-family: Georgia, Gelasio, "DejaVu Serif", serif; font-size: 9.4pt; line-height: 1.36; color: #111; }
   h1 { font-size: 14.6pt; margin: 0 0 2mm 0; line-height: 1.2; }
   .meta { font-size: 8.6pt; color: #444; margin-bottom: 3mm; }
   .abstract { border-left: 3px solid #4C78A8; padding: 1.5mm 3mm; background: #f4f7fb; font-size: 8.9pt; margin-bottom: 3mm; }
@@ -19,8 +19,8 @@
   th { background: #eef1f5; border-bottom: 1.4px solid #888; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   tr.best td { font-weight: bold; background: #eef6ee; }
-  code, .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 8.1pt; }
-  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.8pt; background: #f6f6f6; padding: 1.6mm 2.4mm; margin: 1mm 0 2mm 0; white-space: pre-wrap; }
+  code, .mono { font-family: Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace; font-size: 8.1pt; }
+  pre { font-family: Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace; font-size: 7.8pt; background: #f6f6f6; padding: 1.6mm 2.4mm; margin: 1mm 0 2mm 0; white-space: pre-wrap; }
   figure { margin: 2mm 0 2.6mm 0; text-align: center; page-break-inside: avoid; }
   figure img { width: 100%; }
   figcaption { font-size: 8.1pt; color: #333; text-align: left; margin-top: 1mm; }
@@ -39,7 +39,7 @@ Hocanın verdiği IoS projesini (biyolojide genomda motif arama) yapay zekâ mü
 ölçüldüğü benchmark sorularının eğitim verisinde birebir geçip geçmediğini (veri kirlenmesi) bulan bir sistem yazdık.
 Çekirdekte sekiz tam eşleştirme atomu ve bunlar arasından girdinin şekline göre en ucuzunu seçen <span class="mono">ExactMatch</span>
 molekülü var; seçim ölçümle kalibre edilmiş bir maliyet modeliyle yapılır. Kalibrasyonda kullanılmamış 120 vakada molekül
-vakaların <b>%92,5</b>'inde en hızlı atomu seçti, <b>%95,0</b>'inde en hızlının %10 yakınında kaldı; toplam süre en iyi seçimlerin <b>1,021</b> katı (en iyi sabit politika "hep Wu-Manber" 1,158, Allmer 2016 kuralı 9,283). GSM8K'nin gerçek kirlenme iş yükünde molekül iki yöntemde de ölçülen en hızlı atomu (Wu-Manber) seçti; tek desenli KMP ile aynı tarama 210–390 kat uzun sürerdi. Tam GSM8K taramasında (1319 test sorusu, 7473 eğitim kaydı) 13-gram yöntemi 3, GPT-4'ün 50 karakter yöntemi
+vakaların <b>%92,5</b>'inde seçtiği optimal atom ölçümde de en hızlı çıktı, <b>%95,0</b>'inde en hızlının %10 yakınında kaldı; toplam süre en iyi seçimlerin <b>1,021</b> katı (en iyi sabit politika "hep Wu-Manber" 1,158, Allmer 2016 kuralı 9,283). GSM8K'nin gerçek kirlenme iş yükünde molekülün iki yöntemde de seçtiği atom (Wu-Manber) ölçümde de en hızlısıydı; tek desenli KMP ile aynı tarama 210–390 kat uzun sürerdi. Tam GSM8K taramasında (1319 test sorusu, 7473 eğitim kaydı) 13-gram yöntemi 3, GPT-4'ün 50 karakter yöntemi
 3 kirli soru buldu (toplam 4 farklı soru); bulunanlar aynı soru şablonunun farklı isim ve sayılarla eğitim setinde yer alması.
 Çekirdek şartnamenin sözleşmesini aynen korur (FASTA girdisi, lambda genomu ve E. coli testleri); yapay zekâ verisi ona bir Adapter ile bağlanır. Bütün atomlar 284 testte referans uygulamayla eleman eleman aynı sonucu verir.
 </div>
@@ -50,7 +50,7 @@ gerçek yeteneği değil ezberi ölçer. GPT-3 raporu (Brown ve ark. 2020) test 
 (13-gram), GPT-4 raporu (OpenAI 2023) her örnekten rastgele seçilmiş üç tane 50 karakterlik parçayı eğitim verisinde
 birebir arayarak kirlenmeyi ölçtü. Bu arama bir <b>tam desen eşleştirme</b> işidir: binlerce desen, milyonlarca karakterlik
 bir korpusta, örtüşenler dahil bütün konumlarıyla bulunmalıdır. Bu işi yapan çok sayıda algoritma var ve hiçbiri her
-durumda en hızlısı değil: tek uzun desende atlamalı Boyer-Moore ailesi, kısa desende bit paralel Shift-Or, çok desende
+durumda optimal değil: tek uzun desende atlamalı Boyer-Moore ailesi, kısa desende bit paralel Shift-Or, çok desende
 Aho-Corasick ya da Wu-Manber öne çıkar.</p>
 <p><b>Kapsam ve katkı.</b> IoS'un atom/molekül modeline uygun olarak (1) aynı sözleşmeyi uygulayan sekiz atom (A grubu:
 Horspool, Shift-Or, bm4DNADS, bm4DNAHMbs; B: KMP; C: Aho-Corasick, Wu-Manber; ayrıca Boyer-Moore), (2) bunlardan birini
@@ -115,6 +115,7 @@ bağlanır. Çıktı her soru için kirli olup olmadığı, eşleşen desen say�
 σ<sub>p</sub>, desen sayısı k ve desen uzunluklarının en küçüğü, en büyüğü ve ortalamasını hesaplar. Karar bütün akış için bir kez
 verilir. σ<sub>p</sub> ayrıca gereklidir, çünkü atomların tabloları desenlerde geçen karakterlerle kurulur: 1000 sembollü bir token
 metninde birkaç kısa desen aranırken tablo 1000 değil birkaç düzine sütunludur.</p>
+<p><b>Optimal, en hızlı değil.</b> Molekül en hızlı atomu bulmaya çalışmaz: bunu kesin bilmek için bütün atomları çalıştırmak gerekir ve bu tek bir aramadan pahalıdır. Her atomun <i>toplam maliyetini</i> (ön işleme + arama + çıktı) çalıştırmadan tahmin eder ve en düşüğünü, yani optimal olanı seçer; karar vermenin kendi maliyeti de (ortalama ~1 ms) hesaba katılmalıdır. Örneğin Aho-Corasick metni tek geçişte tarar ama önce büyük bir otomat kurar; kısa metinde bu kurulum, taraması daha yavaş bir atomu optimal kılar. Bölüm 6'daki "ölçülen en hızlıyla aynı" oranı bu optimal seçimin isabetini ölçer.</p>
 <p><b>Maliyet modeli.</b> Her atom, veri şeklinden işini anlatan birkaç <i>özellik</i> hesaplar (<span class="mono">selection.features</span>);
 tahmini süre bu özelliklerin ölçümle bulunan katsayılarla çarpımlarının toplamıdır ve en düşük tahmin seçilir. Kural tabanlı
 eşikler yerine bu yolu, yeni atom eklendiğinde molekül değişmeden genişleyebildiği için seçtik.</p>
@@ -173,7 +174,7 @@ seçmiştir: "→X 1,30×" seçilen atomu ve en hızlıya göre yavaşlamayı g�
 (n: 2·10<sup>4</sup>–7·10<sup>5</sup>, m: 3–150, k: 1–1000); vakaların %40'ında desen uzunlukları karışık; altı alfabenin üçü kalibrasyonda yok
 (ikili <span class="mono">ab</span>, Türkçe σ = 30, 1000 sembollü token alfabesi). Her vakada bütün atomlar ölçüldü ve politikalar bu sürelerle
 karşılaştırıldı. Allmer kuralında (m &lt; 50 ise bm4DNADS, değilse bm4DNAHMbs) m ortalama desen uzunluğudur.</p>
-<p><b>İki doğrulama kümesi (dürüstlük notu).</b> İlk model birinci kümede (tohum 20261124) en hızlı atomu %80,0 oranında seçti ve toplam sürede
+<p><b>İki doğrulama kümesi (dürüstlük notu).</b> İlk modelin seçimi birinci kümede (tohum 20261124) %80,0 oranında ölçülen en hızlıyla aynı çıktı ve toplam sürede
 "hep Wu-Manber"den iyiydi (1,054 / 1,070), ama yavaşlamanın geometrik ortalamasında onun gerisinde kaldı (1,058 / 1,045; en kötü 3,48×). Yanlış seçimlerin çoğu ikili ve token
 alfabelerindeydi ve iki model hatasına işaret ediyordu: (1) tablo boyları metnin σ'sıyla hesaplanıyordu, oysa kod tabloları desen alfabesiyle (σ<sub>p</sub>)
 kurar; (2) Aho-Corasick'in ön işlemesinde düğüm başına sabit bir maliyet (her düğüm için ayrı satır ayrılması) yoktu, bu yüzden küçük alfabede
@@ -181,7 +182,7 @@ kurar; (2) Aho-Corasick'in ön işlemesinde düğüm başına sabit bir maliyet 
 (ölçümler aynı). Birinci küme artık modeli geliştirmek için kullanılmış sayıldığından, aşağıdaki sonuçlar hiç görülmemiş <b>ikinci kümeye</b>
 (tohum 20261125) aittir; birinci kümenin sonuçları <span class="mono">bench/results/validation_v1.md</span>'de.</p>
 <table>
-<tr><th>Politika</th><th class="num">En hızlıyı seçme</th><th class="num">%10 içinde</th><th class="num">Geom. ort. yavaşlama</th><th class="num">En kötü</th><th class="num">Toplam / en iyi</th></tr>
+<tr><th>Politika</th><th class="num">Ölçülen en hızlıyla aynı</th><th class="num">%10 içinde</th><th class="num">Geom. ort. yavaşlama</th><th class="num">En kötü</th><th class="num">Toplam / en iyi</th></tr>
 {{VALIDATION_ROWS}}
 </table>
 <figure>
@@ -196,14 +197,14 @@ kurar; (2) Aho-Corasick'in ön işlemesinde düğüm başına sabit bir maliyet 
 <tr><th>Yöntem</th><th class="num">Desen</th><th class="num">Kirli</th><th>Seçilen</th><th>En hızlı</th><th class="num">Yavaşlama</th><th>Diğerleri</th></tr>
 {{CONTAM_ROWS}}
 </table>
-<p>Molekül iki yöntemde de ölçülen en hızlı atomu seçti. 13-gram iş yükü (k = 7026) kalibrasyon ızgarasının çok dışında (k ≤ 512) olmasına rağmen model sırayı doğru buldu: Wu-Manber metni bir kez, blok blok atlayarak geçer; tek desenli atomlar metni 7026 kez dolaşır, Aho-Corasick'in en çok 450 bin düğümlü otomatını kurmak ise tek başına aramadan pahalıdır. Tam GSM8K'de (1319 × 7473, 3,6 milyon karakter): {{CONTAM_FULL}}. Bulunan sorular birebir kopya değil, aynı soru
+<p>Molekülün iki yöntemde de seçtiği atom ölçümde de en hızlısıydı. 13-gram iş yükü (k = 7026) kalibrasyon ızgarasının çok dışında (k ≤ 512) olmasına rağmen model sırayı doğru buldu: Wu-Manber metni bir kez, blok blok atlayarak geçer; tek desenli atomlar metni 7026 kez dolaşır, Aho-Corasick'in en çok 450 bin düğümlü otomatını kurmak ise tek başına aramadan pahalıdır. Tam GSM8K'de (1319 × 7473, 3,6 milyon karakter): {{CONTAM_FULL}}. Bulunan sorular birebir kopya değil, aynı soru
 şablonunun eğitim setinde farklı isim ve sayılarla yer almasıdır (ör. test-0633 ↔ train-0021: "… bought stamps at the post office. Some of
 the stamps had a snowflake design …"). 13-gram yöntemi test-0582, 0603, 0633'ü; 50 karakter yöntemi test-0603, 0633 ve 0919'u buldu: iki yöntem
 birbirini tamamlıyor.</p>
 
 <h2>7. Sınırlar</h2>
 <ul>
-<li><b>Tek desende zayıf.</b> k = 1 vakalarında (9 vaka) molekül en hızlıyı 7 kez seçti; tek desenli atomların farkları küçük, model hatası (%10–20) bu farklarla aynı büyüklükte.</li>
+<li><b>Tek desende zayıf.</b> k = 1 vakalarında (9 vaka) molekülün seçimi 7 kez ölçülen en hızlıyla aynı çıktı; tek desenli atomların farkları küçük, model hatası (%10–20) bu farklarla aynı büyüklükte.</li>
 <li><b>Kısa metinde ön işleme.</b> n küçükken karar ön işleme tahminine dayanır ve tek bir <span class="mono">prep</span> katsayısı farklı işleri karıştırır (val-103).</li>
 <li><b>Rastgele metin varsayımı.</b> Beklenen kayma formülleri metnin σ harften düzgün oluştuğunu varsayar. Doğal dilde harf sıklıkları çok farklıdır (boşluk ve "e" çok sık); model bunu görmez, yine de GSM8K'de doğru atomu seçti.</li>
 <li><b>Yalnızca birebir eşleşme.</b> Kirlenme dedektörü yalnızca normalize edildikten sonra birebir aynı parçaları bulur; sayıları veya

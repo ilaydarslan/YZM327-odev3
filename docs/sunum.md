@@ -8,13 +8,13 @@ Her konuşmacı kodun her bölümünü açıklayabilmeli: aşağıdaki "olası s
 
 | Süre | Konuşmacı | Slayt | Ne söylenir |
 | --- | --- | --- | --- |
-| 0:00–0:30 | 1 | Kapak | Tek cümle: LLM benchmark sorularının eğitim verisine sızıp sızmadığını bulan, aramayı yapan 8 algoritmadan en hızlısını kendisi seçen bir sistem. Hocanın biyoloji örneğini YZ mühendisliğine uyarladık. |
+| 0:00–0:30 | 1 | Kapak | Tek cümle: LLM benchmark sorularının eğitim verisine sızıp sızmadığını bulan, aramayı yapan 8 algoritmadan girdiye göre optimal olanı (tahmini toplam maliyeti en düşük) kendisi seçen bir sistem. Hocanın biyoloji örneğini YZ mühendisliğine uyarladık. |
 | 0:30–1:00 | 1 | Problem | Kirlenme = sınav soruları önceden sızmış. GPT-3 13-gram, GPT-4 50 karakterlik parça ile kontrol etti. Asıl iş: binlerce deseni büyük bir metinde bulmak. |
-| 1:00–1:20 | 1 | Tek en hızlı yok | Strategy slaytındaki navigasyon örneği: tek sorgu ≠ binlerce n-gram. |
+| 1:00–1:20 | 1 | Her durumda optimal tek algoritma yok | Strategy slaytındaki navigasyon örneği: kısa yolda taksi değil yürümek optimaldir; tek sorgu ≠ binlerce n-gram. |
 | 1:20–1:50 | 2 | Çözüm akışı | Normalize → desen çıkar (Strategy) → ExactMatch seçer → rapor. Dedektör Facade. |
 | 1:50–2:50 | 2 | **Canlı demo** (terminal) | `contamination` komutu: 3 kirli soru, seçilen atom ve nedeni. Sonra `explain` ile tek desen: seçimin değiştiğini göster. |
 | 2:50–3:20 | 2 | Gerçek bulgu | Tam GSM8K: 1319 sorudan 3'ü (13-gram), test-0633 ↔ train-0021 şablonu. |
-| 3:20–4:00 | 1 | **Doğrulama tablosu** | Hiç görülmemiş 120 vaka: %92,5 en hızlı, %95 %10 içinde, toplam süre en iyinin 1,021 katı; hep Wu-Manber 1,158, Allmer kuralı 9,28. |
+| 3:20–4:00 | 1 | **Doğrulama tablosu** | Hiç görülmemiş 120 vaka: optimal seçimimiz %92,5'inde ölçülen en hızlıyla aynı, %95'inde %10 içinde, toplam süre en iyinin 1,021 katı; hep Wu-Manber 1,158, Allmer kuralı 9,28. |
 | 4:00–4:35 | 1 | **Yanlış seçim analizi** | val-103 (aşağıda). |
 | 4:35–5:00 | 2 | Tasarım | Strategy ×2, Template Method, Factory Method + Registry, Facade; yeni atom = tek satır. |
 
@@ -54,6 +54,10 @@ gibi Wu-Manber'in ön işlemesini iki özelliğe ayırmak (tablo hücreleri ve d
 
 ## Olası sorular ve cevaplar
 
+- **En hızlı algoritmayı mı seçiyorsunuz?** Hayır, optimal olanı: her atomun toplam maliyetini (ön işleme + arama + çıktı)
+  çalıştırmadan tahmin edip en düşüğünü seçiyoruz. En hızlıyı kesin bilmek için hepsini çalıştırmak gerekirdi, bu da tek
+  aramadan pahalı. "%92,5" bu seçimin isabeti: sonradan bütün atomları çalıştırıp seçilenin en hızlı çıkıp çıkmadığına baktık.
+  Örnek: Aho-Corasick metni çok hızlı tarar ama önce büyük bir otomat kurar; kısa metinde bu kurulum kazancı yer.
 - **Biyoloji projesini nasıl uyarladınız?** Şartnamedeki çekirdek (atomlar, molekül, FASTA sözleşmesi, lambda ve E. coli testleri) aynen duruyor.
   Yapay zekâ verisi JSONL; onu çekirdeğe `JsonlFastaAdapter` (Adapter deseni) bağlıyor. Üstüne kirlenme dedektörünü (normalleştirme,
   iki çıkarma yöntemi, soru bazında rapor) ekledik. Motif yerine benchmark sorularından çıkan n-gram'ları arıyoruz.
