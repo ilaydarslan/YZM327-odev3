@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunum · LLM benchmark kirlenmesi — YZM327 Ödev 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #14202B;
+  --paper: #F5F3EE;
+  --mist: #E6ECF1;
+  --body: #46525E;
+  --line: #CBD3DA;
+  --blue: #2F6DA3;
+  --orange: #E9853A;
+  --orange-text: #B4561B;
+  --term: #0E161D;
+  --term-text: #D6DFE6;
+  --soft-light: #B9C7D2;
+  --head: 'Space Grotesk', Arial, sans-serif;
+  --text: 'Inter', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+body { font-family: var(--text); color: var(--body); }
+
+section {
+  counter-increment: page;
+  padding: 128px 128px 160px;
+  background: var(--paper);
+  font-family: var(--text);
+  font-size: 32px;
+  color: var(--body);
+  display: flex;
+  flex-direction: column;
+}
+section.mist { background: var(--mist); }
+section.dark { background: var(--ink); color: var(--soft-light); }
+section.accent { background: var(--orange); color: var(--ink); }
+
+.eyebrow {
+  font-family: var(--head);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--orange-text);
+  margin: 0 0 20px 0;
+}
+section.dark .eyebrow { color: #F2A566; }
+section.accent .eyebrow { color: var(--ink); }
+
+h1 { font-family: var(--head); font-size: 120px; font-weight: 600; line-height: 1.02; color: var(--ink); margin: 0; }
+h2 { font-family: var(--head); font-size: 72px; font-weight: 600; line-height: 1.06; color: var(--ink); margin: 0; }
+h3 { font-family: var(--head); font-size: 44px; font-weight: 600; line-height: 1.12; color: var(--ink); margin: 0; }
+section.dark h1, section.dark h2, section.dark h3 { color: var(--paper); }
+
+.lead { font-size: 32px; line-height: 1.45; color: var(--body); margin: 28px 0 0 0; max-width: 1400px; }
+section.dark .lead { color: var(--soft-light); }
+section.accent .lead { color: var(--ink); }
+.small { font-size: 24px; line-height: 1.4; color: var(--body); margin: 0; }
+section.dark .small { color: var(--soft-light); }
+
+.footer {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  width: 1664px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 24px;
+  color: #7A8692;
+}
+section.dark .footer { color: #8C9AA6; }
+section.accent .footer { color: var(--ink); }
+.footer .pn::after { content: counter(page); }
+
+.spacer { flex: 1; }
+
+/* Kartlar */
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-top: 56px; }
+.cards.two { grid-template-columns: 1fr 1fr; }
+.card { background: #FBFAF7; border: 2px solid var(--line); border-radius: 20px; padding: 36px; }
+section.mist .card { background: #F7F9FB; }
+.card .label { font-family: var(--head); font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin: 0 0 14px 0; }
+.card .body { font-size: 28px; line-height: 1.4; color: var(--body); margin: 12px 0 0 0; }
+.card h3 { font-size: 40px; }
+
+/* Büyük sayılar */
+.stats { display: flex; gap: 72px; margin-top: 48px; }
+.stat .num { font-family: var(--head); font-size: 120px; font-weight: 600; line-height: 1; color: var(--blue); margin: 0; }
+.stat .cap { font-size: 26px; line-height: 1.35; color: var(--body); margin: 12px 0 0 0; max-width: 460px; }
+section.dark .stat .num { color: #F2A566; }
+section.dark .stat .cap { color: var(--soft-light); }
+
+/* Terminal */
+.term { background: var(--term); border-radius: 18px; padding: 36px 44px; border: 2px solid #26343F; }
+.term p { font-family: var(--mono); font-size: 26px; line-height: 1.5; color: var(--term-text); margin: 0; }
+.term .cmd { color: #F2A566; }
+.term .dim { color: #7F909E; }
+.term .ok { color: #9FD3A8; }
+
+/* Akış (pipeline) */
+.flow { display: flex; align-items: stretch; gap: 0; margin-top: 64px; }
+.step { flex: 1; background: #FBFAF7; border: 2px solid var(--line); border-radius: 20px; padding: 30px 28px; }
+.step.hl { background: #E2EDF7; border-color: var(--blue); }
+.step .label { font-family: var(--head); font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--orange-text); margin: 0 0 12px 0; }
+.step h3 { font-size: 36px; }
+.step .body { font-size: 26px; line-height: 1.4; color: var(--body); margin: 14px 0 0 0; }
+.arrow { width: 56px; display: flex; align-items: center; justify-content: center; }
+.arrow x-shape { width: 40px; height: 24px; background: var(--blue); }
+
+/* Bulgu: yan yana metin */
+.quote { background: #FBFAF7; border-left: 8px solid var(--blue); border-radius: 12px; padding: 28px 32px; }
+.quote.train { border-left-color: var(--orange); }
+.quote .src { font-family: var(--mono); font-size: 24px; color: var(--blue); margin: 0 0 10px 0; }
+.quote.train .src { color: var(--orange-text); }
+.quote .txt { font-size: 28px; line-height: 1.45; color: var(--ink); margin: 0; }
+.mark { color: var(--blue); }
+
+/* Tablo */
+.tbl { font-family: var(--text); font-size: 28px; color: var(--ink); }
+
+/* Görsel */
+.figure { background: #FFFFFF; border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
+
+/* Desen çipleri */
+.chips { display: flex; flex-direction: column; gap: 18px; }
+.chip { background: #FBFAF7; border: 2px solid var(--line); border-radius: 16px; padding: 18px 24px; }
+.chip .k { font-family: var(--head); font-size: 28px; font-weight: 600; color: var(--ink); margin: 0; }
+.chip .v { font-size: 24px; line-height: 1.35; color: var(--body); margin: 6px 0 0 0; }
+
+/* Hareket: içerik gelişte yumuşakça belirir */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.in { animation: rise 520ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+/* ---- Gösterim katmanı ---- */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0B1117; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; display: none; overflow: hidden; }
+#stage > section.on { display: flex; }
+#stage > section { counter-increment: none; }
+#stage > section:not(.on) .in { animation: none; }
+aside { display: none; }
+.arw { display: block; width: 40px; height: 24px; background: var(--blue); clip-path: polygon(0 35%, 60% 35%, 60% 0, 100% 50%, 60% 100%, 60% 65%, 0 65%); }
+.tbl { border-collapse: collapse; width: 100%; }
+.tbl th { font-family: var(--head); font-size: 22px; font-weight: 600; text-align: left; color: var(--body); padding: 14px 16px; border-bottom: 2px solid var(--ink); }
+.tbl td { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 10px; font: 14px Inter, Arial, sans-serif; color: #B9C7D2; background: linear-gradient(transparent, rgba(0,0,0,.55)); opacity: 0; transition: opacity .25s; }
+body:hover #bar, #bar:focus-within { opacity: 1; }
+#bar button, #bar a { font: inherit; color: #F5F3EE; background: rgba(255,255,255,.12); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
+#notes { position: fixed; left: 16px; right: 16px; bottom: 56px; max-height: 32vh; overflow: auto; background: #F5F3EE; color: #14202B; font: 17px/1.5 Inter, Arial, sans-serif; padding: 16px 20px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.4); display: none; }
+body.notes #notes { display: block; }
+/* Konuşmacı görünümü (S) */
+#pv { display: none; }
+body.presenter #bar { opacity: 1; background: #0B1117; }
+body.presenter #pv { display: grid; position: fixed; top: 16px; right: 16px; bottom: 64px; width: 34vw; grid-template-rows: auto auto 1fr; gap: 14px; font: 16px Inter, Arial, sans-serif; color: #B9C7D2; }
+#pv .clock { display: flex; justify-content: space-between; align-items: baseline; font: 600 38px 'JetBrains Mono', monospace; color: #F5F3EE; }
+#pv .clock small { font: 14px Inter, Arial, sans-serif; color: #8C9AA6; }
+#pv .clock button { font: 14px Inter, Arial, sans-serif; background: rgba(255,255,255,.12); color: #F5F3EE; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+#nextbox { position: relative; width: 34vw; height: calc(34vw * 9 / 16); overflow: hidden; border-radius: 8px; outline: 2px solid #26343F; background: #0E161D; }
+#nextbox > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; display: flex; }
+#nextbox .in { animation: none; }
+#pv .pnotes { overflow: auto; background: #F5F3EE; color: #14202B; border-radius: 10px; padding: 16px 18px; font-size: 20px; line-height: 1.5; }
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { overflow: visible; background: none; height: auto; }
+  #bar, #notes { display: none !important; }
+  #stage { position: static; transform: none !important; width: auto; height: auto; }
+  #stage > section { position: relative; display: flex !important; page-break-after: always; break-after: page; }
+  .in { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<p class="eyebrow in" style="--i:0">YZM327 · Vize ek puan · Ödev 3</p>
+<h1 class="in" style="--i:1; max-width:1500px">Test soruları eğitim verisine sızmış mı?</h1>
+<p class="lead in" style="--i:2; max-width:1300px">Akıllı tam desen eşleştirme ile LLM benchmark kirlenmesi tespiti: 8 arama algoritması ve optimal olanı seçen bir molekül</p>
+<div class="spacer"></div>
+<p class="small in" style="--i:3">İlayda Arslan · Beyza Seray Seyrek</p>
+<div class="footer"><p class="small">github.com/ilaydarslan/YZM327-odev3</p><p class="small pn"></p></div>
+<aside>Konuşmacı 1. Selam verin, projeyi tek cümleyle söyleyin: büyük dil modellerinin ölçüldüğü test sorularının eğitim verisinde birebir geçip geçmediğini bulan bir sistem yazdık; bu aramayı yapan sekiz algoritma arasından girdiye göre toplam maliyeti en düşük, yani optimal olanı kendisi seçiyor (en hızlıyı değil: en hızlıyı kesin bilmek için hepsini çalıştırmak gerekirdi). Hocanın verdiği biyoloji örneğini (genomda motif arama) yapay zekâ mühendisliğine uyarladık.</aside>
+</section>
+
+<section id="problem" data-transition="fade">
+<p class="eyebrow">01 · Problem</p>
+<h2 style="max-width:1500px">Test sorusu eğitim verisindeyse, puan ezberi ölçer</h2>
+<div class="cards">
+<div class="card in" style="--i:0"><p class="label">Kirlenme nedir?</p><h3>Sızan test soruları</h3><p class="body">Bir dil modelinin sınandığı benchmark soruları eğitim verisinde geçiyorsa model cevabı ezberleyebilir. Test puanı gerçek yeteneği göstermez.</p></div>
+<div class="card in" style="--i:1"><p class="label">Nasıl aranır?</p><h3>Birebir parça eşleştirme</h3><p class="body">Her sorudan parçalar çıkarılır, eğitim korpusunda aranır. GPT-3: 13 kelimelik n-gram. GPT-4: 3 rastgele 50 karakterlik parça.</p></div>
+<div class="card in" style="--i:2"><p class="label">Neden zor?</p><h3>Binlerce desen</h3><p class="body">Tam GSM8K taramasında 46 281 desen, 3,6 milyon karakterlik korpusta aranıyor. Algoritma seçimi süreyi kat kat değiştirir.</p></div>
+</div>
+<div class="footer"><p class="small">YZM327 · LLM benchmark kirlenmesi</p><p class="small pn"></p></div>
+<aside>Konuşmacı 1. Kirlenmeyi bir sınav benzetmesiyle anlatın: sorular sınavdan önce sızarsa yüksek not çalışkanlığı göstermez. LLM'ler internetten toplanan devasa metinlerle eğitildiği için benchmark soruları bu metinlere karışabilir. GPT-3 ve GPT-4 raporları bunu 13-gram ve 50 karakterlik parçalarla kontrol etti; biz ikisini de uyguladık. Asıl işlem tam desen eşleştirme: çok sayıda deseni büyük bir metinde bulmak.</aside>
+</section>
+
+<section id="noone" class="accent" data-transition="fade">
+<p class="eyebrow">02 · Neden seçici bir sistem?</p>
+<h2 style="max-width:1500px">Her durumda optimal olan tek bir arama algoritması yok</h2>
+<div class="cards">
+<div class="card in" style="--i:0"><p class="label">Tek sorgu, uzun desen</p><h3>Horspool, Boyer-Moore</h3><p class="body">Desen uzadıkça daha büyük adımlarla atlar; metnin çoğuna hiç bakmaz.</p></div>
+<div class="card in" style="--i:1"><p class="label">Kısa desen, küçük alfabe</p><h3>Shift-Or, Aho-Corasick</h3><p class="body">Atlayamaz ama karakter başına tek ucuz işlem yapar.</p></div>
+<div class="card in" style="--i:2"><p class="label">Yüzlerce desen</p><h3>Wu-Manber</h3><p class="body">Bütün desenleri tek geçişte, blok blok atlayarak arar.</p></div>
+</div>
+<p class="lead" style="margin-top:44px">Bu yüzden 8 algoritma (atom) yazdık. <b>ExactMatch</b> molekülü her atomun toplam maliyetini (ön işleme + arama + çıktı) çalıştırmadan tahmin edip en düşüğünü, yani optimal olanı seçiyor.</p>
+<div class="footer"><p class="small">YZM327 · LLM benchmark kirlenmesi</p><p class="small pn"></p></div>
+<aside>Konuşmacı 1. Hocanın Strategy slaytındaki navigasyon örneğini hatırlatın: hedefe otobüs, taksi ya da bisikletle gidilir, hangisinin optimal olduğu duruma bağlıdır: 200 metrelik yolda taksi en hızlı araç olsa da çağırma ve bekleme maliyeti yüzünden yürümek optimaldir. Bizde de Aho-Corasick taramada çok hızlı ama önce büyük bir tablo kuruyor; kısa metinde bu kurulum kazancı yer. Molekül en hızlıyı değil, toplam maliyeti en düşük olanı seçer. Bizde de aynı: tek bir soruyu aramakla binlerce n-gramı aramak çok farklı iş yükleri. Atomlar: Horspool, Shift-Or, bm4DNADS, bm4DNAHMbs (A grubu), KMP (B), Aho-Corasick ve Wu-Manber (C), ayrıca Boyer-Moore. NaiveSearch yalnızca test referansı.</aside>
+</section>
+
+<section id="pipeline" class="mist" data-transition="fade">
+<p class="eyebrow">03 · Çözüm</p>
+<h2>Kirlenme dedektörü: dört adım, tek çağrı</h2>
+<div class="flow">
+<div class="step in" style="--i:0"><p class="label">1 · Normalize</p><h3>Aynı biçim</h3><p class="body">Küçük harf, noktalama yerine boşluk. “Janet’s ducks!” → “janet s ducks”</p></div>
+<div class="arrow"><span class="arw" aria-hidden="true"></span></div>
+<div class="step in" style="--i:1"><p class="label">2 · Desen çıkar</p><h3>Strategy</h3><p class="body">13 kelimelik n-gram (GPT-3) ya da 3 × 50 karakter (GPT-4). Yöntem değişir, dedektör değişmez.</p></div>
+<div class="arrow"><span class="arw" aria-hidden="true"></span></div>
+<div class="step hl in" style="--i:2"><p class="label">3 · Ara</p><h3>ExactMatch</h3><p class="body">Veri şekline (n, σ, k, m) bakar, 8 atomdan en ucuzunu seçer, kararını açıklar.</p></div>
+<div class="arrow"><span class="arw" aria-hidden="true"></span></div>
+<div class="step in" style="--i:3"><p class="label">4 · Raporla</p><h3>Kirli sorular</h3><p class="body">Her soru için eşleşen desen sayısı ve hangi eğitim kayıtlarında geçtiği.</p></div>
+</div>
+<p class="lead" style="font-size:28px">Korpus belgeleri tek metne birleşir: molekül kararı korpusun tamamına göre verir, ayraç sayesinde hiçbir desen iki belgenin sınırını aşamaz.</p>
+<div class="footer"><p class="small">YZM327 · LLM benchmark kirlenmesi</p><p class="small pn"></p></div>
+<aside>Konuşmacı 2. Akışı soldan sağa anlatın. Normalleştirme küçük yazım farklarını yok eder. Desen çıkarıcı Strategy deseniyle yazıldı: GPT-3 ve GPT-4 yöntemleri aynı arayüzü uygular, dedektör hangisinin geldiğini bilmez. Üçüncü adım projenin kalbi: ExactMatch molekülü sekiz arama algoritması arasından seçim yapar. Dedektörün kendisi Facade: kullanıcı tek detect() çağrısı yapar.</aside>
+</section>
+
+<section id="demo" class="dark" data-transition="fade">
+<p class="eyebrow">04 · 200 test sorusu × 1000 eğitim kaydı</p>
+<h2>Canlı demo: tek komut</h2>
+<div class="term in" style="--i:0;margin-top:44px;translate:0 8px">
+<p style="width:1309px;transform:translate(21px, -13px);box-sizing:border-box"><span class="cmd">$ node bin/ios.js contamination --benchmark tests/data/gsm8k_test_200.jsonl &lt; tests/data/gsm8k_train_1000.jsonl</span></p>
+<p class="ok">[Kirlenme] 200 sorunun 3 tanesi (%1,5) korpusta geçiyor; 7026 desen, 1000 belge; seçilen atom: WuManberSearch</p>
+<p>"selected": "WuManberSearch",</p>
+<p>"shape": { "n": 483038, "sigma": 39, "k": 7026, "mMin": 43, "mMax": 90 },</p>
+<p>"why": "WuManberSearch en düşük tahmini maliyete sahip (5.10 ms); ikinci AhoCorasickSearch (247 ms)"</p>
+<p class="dim">kirli: test-0582 (3/29 desen) · test-0603 (7/13) · test-0633 (13/44)</p>
+</div>
+<p class="lead" style="margin-top:36px">Tek bir kısa sorguda (<b>explain --patterns "how many"</b>) seçim değişir: Horspool.</p>
+<div class="footer"><p class="small">YZM327 · LLM benchmark kirlenmesi</p><p class="small pn"></p></div>
+<aside>Konuşmacı 2. Bu slaytı terminalde CANLI gösterin; slayt yedek. Komut Windows'ta Komut İstemi (cmd) ya da Git Bash'te çalışır (PowerShell'de: Get-Content tests/data/gsm8k_train_1000.jsonl | node bin/ios.js contamination --benchmark tests/data/gsm8k_test_200.jsonl). Gösterilecekler: 7026 desen, korpus 483 bin karakter; molekül veri şekline bakıp Wu-Manber'i seçti ve nedenini yazdı (ikinci aday Aho-Corasick 50 kat pahalı tahmin edildi). Sonra explain --patterns "how many" ile tek desende Horspool'un seçildiğini gösterin: aynı molekül, farklı girdi, farklı atom.</aside>
+</section>
+
+<section id="finding" data-transition="fade">
+<p class="eyebrow">05 · Gerçek bulgu</p>
+<h2 style="max-width:1560px">GSM8K’nin eğitim seti, test sorularının kalıbını içeriyor</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:48px">
+<div class="quote in" style="--i:0"><p class="src">test-0633 · test seti</p><p class="txt"><span class="mark">Max</span> bought stamps at the post office. Some of the stamps had a snowflake design, some had a truck design, and some had a rose design. <span class="mark">Max</span> bought <span class="mark">16</span> snowflake stamps…</p></div>
+<div class="quote train in" style="--i:1"><p class="src">train-0021 · eğitim seti</p><p class="txt"><span class="mark">Bella</span> bought stamps at the post office. Some of the stamps had a snowflake design, some had a truck design, and some had a rose design. <span class="mark">Bella</span> bought <span class="mark">11</span> snowflake stamps…</p></div>
+</div>
+<div class="stats" style="margin-top:44px">
+<div class="stat in" style="--i:2"><p class="num">3 / 1319</p><p class="cap">test sorusu tam eğitim setinde 13-gram olarak geçiyor (%0,23)</p></div>
+<div class="stat in" style="--i:3"><p class="num">+1</p><p class="cap">GPT-4 yöntemi (3 × 50 karakter) test-0919’u da yakalıyor</p></div>
+</div>
+<div class="footer"><p class="small">Veri: GSM8K (Cobbe ve ark. 2021, MIT lisansı)</p><p class="small pn"></p></div>
+<aside>Konuşmacı 2. Bu, tam GSM8K üzerinde (1319 test sorusu, 7473 eğitim kaydı) yaptığımız gerçek taramanın sonucu. Bulunanlar birebir kopya değil, şablon: aynı soru kalıbı, değişen isim ve sayılar. Yani model bu kalıbı eğitimde görmüş olabilir. Mavi kelimeler iki soru arasında değişen yerler. İki yöntem birbirini tamamlıyor: 13-gram 0582, 0603, 0633'ü; 50 karakter yöntemi 0603, 0633 ve 0919'u buluyor.</aside>
+</section>
+
+<section id="validation" data-transition="fade">
+<p class="eyebrow">06 · Doğrulama: hiç görülmemiş 120 vaka</p>
+<h2>Molekül sabit seçimleri geçiyor</h2>
+<div style="display:flex; gap:64px; margin-top:44px; align-items:flex-start">
+<div style="width:1040px">
+<table class="tbl">
+<tr><th style="width:40%">Politika</th><th style="width:20%; text-align:right">Ölçülen en hızlıyla aynı</th><th style="width:20%; text-align:right">%10 içinde</th><th style="width:20%; text-align:right">Toplam / en iyi</th></tr>
+<tr style="background:#E2EDF7"><td>ExactMatch (auto)</td><td style="text-align:right">%92,5</td><td style="text-align:right">%95,0</td><td style="text-align:right">1,021</td></tr>
+<tr><td>hep Wu-Manber</td><td style="text-align:right">%79,2</td><td style="text-align:right">%85,8</td><td style="text-align:right">1,158</td></tr>
+<tr><td>hep Aho-Corasick</td><td style="text-align:right">%14,2</td><td style="text-align:right">%15,0</td><td style="text-align:right">8,688</td></tr>
+<tr><td>Allmer 2016 kuralı</td><td style="text-align:right">%1,7</td><td style="text-align:right">%11,7</td><td style="text-align:right">9,283</td></tr>
+<tr><td>hep Horspool</td><td style="text-align:right">%5,0</td><td style="text-align:right">%8,3</td><td style="text-align:right">15,947</td></tr>
+<tr><td>hep KMP</td><td style="text-align:right">%0,0</td><td style="text-align:right">%0,0</td><td style="text-align:right">29,122</td></tr>
+</table>
+<p class="small" style="margin-top:20px">3 alfabesi kalibrasyonda hiç yok (ikili, Türkçe, 1000 sembollü token); k 1–1000, m 3–150.</p>
+</div>
+<div class="stats" style="flex-direction:column; gap:36px; margin-top:0">
+<div class="stat in" style="--i:0"><p class="num">1,014</p><p class="cap">yavaşlamanın geometrik ortalaması (hep Wu-Manber 1,045)</p></div>
+<div class="stat in" style="--i:1"><p class="num">1,78×</p><p class="cap">en kötü vaka (val-103), sonraki slayt</p></div>
+</div>
+</div>
+<div class="footer"><p class="small">bench/results/validation.md · küme 2</p><p class="small pn"></p></div>
+<aside>Konuşmacı 1. Ölçüm kuralı: her ölçümden önce ısınma, en az 3 tekrarın medyanı. Doğrulama vakaları kalibrasyonda hiç kullanılmadı; değerler ızgara noktalarının arasından ve dışından seçildi. Dürüstlük notu: ilk doğrulama kümesinde modelin iki hatasını bulduk (tablolar desen alfabesine bağlı; Aho-Corasick'te düğüm başına maliyet), düzelttik ve sonuçları hiç görülmemiş ikinci kümede ölçtük. Tek sabit seçenek en iyisi Wu-Manber; molekülün optimal seçimi ondan daha sık ölçülen en hızlıyla örtüşüyor ve toplam sürede yüzde 13 daha iyi. İlk sütunu doğru anlatın: molekül en hızlıyı aramaz, tahmini toplam maliyeti en düşük olanı seçer; biz sonradan bütün atomları çalıştırıp bu seçimin kaç vakada gerçekten en hızlı çıktığını ölçtük (isabet). Allmer kuralı (makalenin önerisi) 9 kat yavaş.</aside>
+</section>
+
+<section id="wrong" class="mist" data-transition="fade">
+<p class="eyebrow">07 · Yanlış seçim analizi</p>
+<h2>En kötü vaka: val-103</h2>
+<div class="cards">
+<div class="card in" style="--i:0"><p class="label">Girdi</p><h3>Kısa metin, uzun desenler</h3><p class="body">Normalize metin, n = 20 000, 24 desen, uzunluklar 42–116.</p></div>
+<div class="card in" style="--i:1"><p class="label">Tahmin → ölçüm</p><h3>bm4DNAHMbs seçildi</h3><p class="body">Model: HMbs 0,18 ms, Wu-Manber 0,22 ms. Ölçüm: Wu-Manber 0,12 ms, HMbs 0,22 ms → 1,78× yavaş.</p></div>
+<div class="card in" style="--i:2"><p class="label">Neden</p><h3>Tablo pahalı sanıldı</h3><p class="body">Wu-Manber’in 38³ ≈ 55 bin hücrelik tablosu 0,14 ms tahmin edildi; doldurmak aslında çok ucuz. Tek bir ön işleme katsayısı farklı işleri karıştırıyor.</p></div>
+</div>
+<p class="lead" style="margin-top:40px"><b>Çözüm önerisi:</b> Aho-Corasick’te yaptığımız gibi ön işlemeyi iki özelliğe ayırmak (tablo hücreleri, desen blokları).</p>
+<div class="footer"><p class="small">YZM327 · LLM benchmark kirlenmesi</p><p class="small pn"></p></div>
+<aside>Konuşmacı 1. En kötü vakayı seçtik. Metin kısa olduğu için toplam sürenin çoğu ön işleme: aramaya başlamadan tabloları kurmak. Model Wu-Manber'in tablosunu pahalı tahmin etti; çünkü kalibrasyonda tablo büyüdükçe başka ön işleme işleri de büyüyordu ve tek katsayı hepsinin maliyetini üstlendi. Aynı türden bir hatayı Aho-Corasick'te ilk doğrulamada bulup düzeltmiştik (düğüm başına maliyet ayrı özellik oldu); Wu-Manber için de aynı düzeltme yapılabilir. Diğer yanlış seçimlerin ikisi tek desenli vakalar: orada atomlar birbirine çok yakın.</aside>
+</section>
+
+<section id="design" class="mist" data-transition="fade">
+<p class="eyebrow">08 · Yazılım mühendisliği</p>
+<h2>Tasarım desenleri görünür</h2>
+<div style="display:flex; gap:40px; margin-top:40px; align-items:flex-start">
+<div class="figure" style="width:960px"><img src="sinif_diyagrami.png" alt="Sınıf diyagramı: Cli ve ContaminationDetector Facade, JsonlFastaAdapter Adapter, PatternExtractor Strategy arayüzü ve iki uygulaması, ExactMatch Context, Registry, soyut ExactSearchAtom ve dokuz atom alt sınıfı" style="width:960px; height:576px; object-fit:contain"></div>
+<div class="chips" style="width:664px">
+<div class="chip"><p class="k">Strategy × 2</p><p class="v">Atomlar → ExactMatch; desen çıkarıcılar → ContaminationDetector</p></div>
+<div class="chip"><p class="k">Template Method</p><p class="v">ExactSearchAtom.process(): iskelet sabit, alt sınıf yalnızca search() yazar</p></div>
+<div class="chip"><p class="k">Factory Method + Registry</p><p class="v">Registry.create(ad), createExtractor(yöntem). Yeni atom = tek satır, molekül değişmez (OCP)</p></div>
+<div class="chip"><p class="k">Facade + Adapter</p><p class="v">detect() ve bin/ios.js tek çağrı; JsonlFastaAdapter JSONL’i docx’in FASTA biçimine çevirir</p></div>
+</div>
+</div>
+<div class="footer"><p class="small">YZM327 · LLM benchmark kirlenmesi</p><p class="small pn"></p></div>
+<aside>Konuşmacı 2. Hocanın şartı: her desen görünür olmalı. Strategy iki yerde var: arama algoritmaları ve kirlenme yöntemleri. Template Method ortak atom sınıfında: sıralama, ignoreCase gibi kurallar tek yerde, alt sınıf yalnızca algoritmayı yazar. Registry ve Factory Method sayesinde molekül somut sınıfları tanımaz (DIP). Facade: kullanıcı tek komut ya da tek detect() çağrısı yapar. Adapter: çekirdek docx'teki FASTA sözleşmesini aynen koruyor; yapay zekâ verisi (JSONL) JsonlFastaAdapter ile bu biçime çevriliyor, böylece hocanın testleri de bozulmuyor. Açık/kapalı ilkesinin kanıtı molecule.test.js'teki sahte atom testi: kayıt defterine test içinde yeni bir atom eklenir, molekül kodu değişmeden onu seçer.</aside>
+</section>
+
+<section id="close" class="dark" data-transition="fade">
+<p class="eyebrow">Özet</p>
+<h2 style="max-width:1500px">Biyoloji örneğini YZ mühendisliğine taşıdık</h2>
+<div class="stats" style="margin-top:64px">
+<div class="stat in" style="--i:0"><p class="num">8 atom</p><p class="cap">284 testte referansla eleman eleman aynı sonuç (docx sözleşmesi dahil)</p></div>
+<div class="stat in" style="--i:1"><p class="num">%92,5</p><p class="cap">görülmemiş vakalarda optimal seçimin gerçekten en hızlı çıkma oranı</p></div>
+<div class="stat in" style="--i:2"><p class="num">3</p><p class="cap">GSM8K test sorusu eğitim setinde bulundu (13-gram)</p></div>
+</div>
+<div class="spacer"></div>
+<h3>Sorular?</h3>
+<div class="footer"><p class="small">github.com/ilaydarslan/YZM327-odev3 · rapor: docs/rapor.pdf</p><p class="small pn"></p></div>
+<aside>Konuşmacı 2. Üç cümlelik özet: sekiz arama algoritması aynı sözleşmeye uyuyor ve testlerle doğrulandı; molekül maliyet tahminiyle optimal algoritmayı seçiyor ve bu seçim görülmemiş verilerde yüzde 92,5 oranında ölçümde de en hızlı çıkıyor; bu çekirdekle yazdığımız kirlenme dedektörü gerçek bir benchmark'ta gerçek bulgular çıkardı. Sorularda docs/sunum.md'deki "olası sorular" listesine bakın.</aside>
+</section>
+</main>
+<div id="notes" aria-live="polite"></div>
+<div id="pv">
+  <div class="clock"><span id="clk">00:00</span><small id="nowclk"></small><button id="rst">Süreyi sıfırla</button></div>
+  <div><p style="margin:0 0 6px">Sıradaki slayt</p><div id="nextbox"></div></div>
+  <div class="pnotes" id="pnotes"></div>
+</div>
+<nav id="bar">
+  <button id="prev" title="Önceki (←)">←</button>
+  <span id="count">1 / 10</span>
+  <button id="next" title="Sonraki (→)">→</button>
+  <button id="nbtn" title="Konuşmacı notları (N)">Notlar</button>
+  <button id="fbtn" title="Tam ekran (F)">Tam ekran</button>
+  <button id="sbtn" title="Konuşmacı görünümü (S): ayrı pencerede notlar, süre, sıradaki slayt">Konuşmacı</button>
+  <button id="pbtn" title="PDF olarak yazdır (P)">PDF</button>
+  <a href="../../site/">Siteye dön</a>
+</nav>
+<script>
+const slides = [...document.querySelectorAll('#stage > section')];
+const stage = document.getElementById('stage');
+const notes = document.getElementById('notes');
+slides.forEach((el, k) => { el.style.counterSet = 'page ' + (k + 1); });
+let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+const presenter = new URLSearchParams(location.search).has('konusmaci');
+if (presenter) document.body.classList.add('presenter');
+const chan = 'BroadcastChannel' in window ? new BroadcastChannel('yzm327-sunum') : null;
+function fit() {
+  if (presenter) {
+    const w = innerWidth * 0.62 - 32, h = innerHeight - 96;
+    const s = Math.min(w / 1920, h / 1080);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.left = '16px'; stage.style.top = '16px'; stage.style.transformOrigin = '0 0';
+    const nb = document.getElementById('nextbox').firstElementChild;
+    if (nb) nb.style.transform = 'scale(' + (document.getElementById('nextbox').clientWidth / 1920) + ')';
+    return;
+  }
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+}
+function show(n, fromChan) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  if (chan && !fromChan) chan.postMessage({ slide: i });
+  if (presenter) {
+    const nb = document.getElementById('nextbox');
+    nb.innerHTML = '';
+    if (slides[i + 1]) { const c = slides[i + 1].cloneNode(true); c.removeAttribute('id'); nb.append(c); }
+    else nb.innerHTML = '<p style="color:#8C9AA6;padding:16px">Son slayt</p>';
+    const a = slides[i].querySelector('aside');
+    document.getElementById('pnotes').textContent = a ? a.textContent : '';
+    fit();
+  }
+  slides.forEach((el, k) => el.classList.toggle('on', k === i));
+  document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+  const a = slides[i].querySelector('aside');
+  notes.textContent = a ? a.textContent : '';
+  history.replaceState(null, '', '#' + (i + 1));
+}
+addEventListener('resize', fit);
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'n' || e.key === 'N') document.body.classList.toggle('notes');
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+  else if (e.key === 'p' || e.key === 'P') print();
+  else if (e.key === 's' || e.key === 'S') openPresenter();
+});
+stage.addEventListener('click', e => show(e.clientX > innerWidth / 3 ? i + 1 : i - 1));
+function toggleFs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+document.getElementById('prev').onclick = () => show(i - 1);
+document.getElementById('next').onclick = () => show(i + 1);
+document.getElementById('nbtn').onclick = () => document.body.classList.toggle('notes');
+document.getElementById('fbtn').onclick = toggleFs;
+document.getElementById('pbtn').onclick = () => print();
+if (chan) chan.onmessage = (e) => show(e.data.slide, true);
+document.getElementById('sbtn').onclick = openPresenter;
+function openPresenter() { window.open(location.pathname + '?konusmaci#' + (i + 1), 'konusmaci', 'width=1280,height=760'); }
+let t0 = Date.now();
+document.getElementById('rst').onclick = () => { t0 = Date.now(); };
+if (presenter) setInterval(() => {
+  const s = Math.floor((Date.now() - t0) / 1000);
+  document.getElementById('clk').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  document.getElementById('nowclk').textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}, 500);
+fit(); show(i);
+</script>
+</body>
+</html>

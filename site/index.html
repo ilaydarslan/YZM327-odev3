@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test soruları eğitim verisine sızmış mı? · YZM327 Ödev 3</title>
+<meta name="description" content="Akıllı tam desen eşleştirme ile LLM benchmark kirlenmesi tespiti: 8 arama algoritması ve optimal olanı seçen ExactMatch molekülü.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#">YZM327 · Ödev 3</a>
+  <nav>
+    <a href="#nedir">Nedir?</a>
+    <a href="#dene">Molekülü dene</a>
+    <a href="#bulgu">Bulgu</a>
+    <a href="#dogrulama">Doğrulama</a>
+    <a href="#tasarim">Tasarım</a>
+    <a href="#calistir">Çalıştır</a>
+  </nav>
+  <a class="btn small play" href="../docs/sunum/">▶ Sunum modu</a>
+</header>
+
+<section class="hero dark">
+  <div class="wrap">
+    <p class="eyebrow">Vize ek puan · Ödev 3 · Ankara Üniversitesi</p>
+    <h1>Test soruları eğitim verisine sızmış mı?</h1>
+    <p class="lead">Büyük dil modellerinin sınandığı soruların eğitim verisinde birebir geçip geçmediğini bulan bir dedektör yazdık.
+      Aramayı 8 farklı algoritma (atom) yapabiliyor; <b>ExactMatch</b> molekülü girdiye bakıp toplam maliyeti en düşük, yani
+      <b>optimal</b> olanı kendisi seçiyor.</p>
+    <div class="actions">
+      <a class="btn primary" href="../docs/sunum/">▶ Sunum modu</a>
+      <a class="btn" href="#dene">Molekülü dene</a>
+      <a class="btn" href="../web/">İş akışı editörü</a>
+      <a class="btn" href="../docs/rapor.pdf">Rapor (PDF)</a>
+      <a class="btn" href="https://github.com/ilaydarslan/YZM327-odev3">Kaynak kod</a>
+    </div>
+    <div class="kpis">
+      <div><p class="num">3 / 1319</p><p class="cap">GSM8K test sorusu tam eğitim setinde 13-gram olarak bulundu</p></div>
+      <div><p class="num">%92,5</p><p class="cap">görülmemiş vakada optimal seçim ölçülen en hızlıyla aynı</p></div>
+      <div><p class="num">284</p><p class="cap">test: her atom referansla eleman eleman aynı sonucu veriyor</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="nedir">
+  <div class="wrap">
+    <p class="eyebrow">Üç adımda proje</p>
+    <h2>Problem, çözüm, sonuç</h2>
+    <ol class="steps">
+      <li>
+        <span class="no">1</span>
+        <h3>Kirlenme</h3>
+        <p>Benchmark soruları eğitim verisine karışırsa model cevabı ezberleyebilir; puan gerçek yeteneği göstermez.
+          GPT-3 raporu 13 kelimelik parçalarla, GPT-4 raporu her sorudan 3 rastgele 50 karakterlik parçayla kontrol etti. İkisini de uyguladık.</p>
+      </li>
+      <li>
+        <span class="no">2</span>
+        <h3>Tek algoritma yetmez</h3>
+        <p>Tek kısa sorguda Horspool, yüzlerce desende Wu-Manber, kısa desenlerde Shift-Or öne çıkar. Bu yüzden 8 atom yazdık;
+          molekül hepsini çalıştırmadan maliyetlerini <i>tahmin eder</i> ve en düşüğünü seçer.</p>
+      </li>
+      <li>
+        <span class="no">3</span>
+        <h3>Gerçek bulgu</h3>
+        <p>Tam GSM8K taramasında 3 test sorusunun kalıbı eğitim setinde çıktı (GPT-4 yöntemi bir tane daha buldu).
+          Birebir kopya değil: aynı soru şablonu, değişen isim ve sayılar.</p>
+      </li>
+    </ol>
+    <div class="note">
+      <b>Neden “en hızlı” değil de “optimal”?</b> En hızlıyı kesin bilmek için bütün algoritmaları çalıştırmak gerekirdi; bu da aramanın
+      kendisinden pahalı olurdu. Molekül ön işleme + arama + çıktı maliyetini ölçülmüş katsayılarla tahmin eder. 200 metrelik yolda taksi
+      en hızlı araçtır ama çağırıp beklemek yüzünden yürümek optimaldir.
+    </div>
+  </div>
+</section>
+
+<section id="dene" class="mist">
+  <div class="wrap">
+    <p class="eyebrow">Etkileşimli · tarayıcıda gerçek kodla</p>
+    <h2>Molekülün yerine sen karar ver</h2>
+    <p class="lead">Aşağıdaki ayarlar girdinin “şekli”. Molekül projedeki <code>ExactMatch.estimate()</code> ile her atomun maliyetini tahmin eder
+      (katsayılar <code>src/calibration.js</code>). Hiçbir algoritma çalışmaz; seçim yalnızca tahminle yapılır.</p>
+
+    <div class="lab">
+      <div class="controls">
+        <p class="label">Hazır senaryo</p>
+        <div class="presets" id="presets"></div>
+
+        <label>Metin uzunluğu <i>n</i> <output id="o-n"></output>
+          <input type="range" id="n" min="2" max="7" step="0.01"></label>
+        <label>Metin alfabesi <i>σ</i> <output id="o-sigma"></output>
+          <input type="range" id="sigma" min="2" max="255" step="1"></label>
+        <label>Desen sayısı <i>k</i> <output id="o-k"></output>
+          <input type="range" id="k" min="0" max="4.7" step="0.01"></label>
+        <label>En kısa desen <i>m</i><sub>min</sub> <output id="o-mMin"></output>
+          <input type="range" id="mMin" min="1" max="150" step="1"></label>
+        <label>En uzun desen <i>m</i><sub>max</sub> <output id="o-mMax"></output>
+          <input type="range" id="mMax" min="1" max="150" step="1"></label>
+        <p class="hint">n ve k logaritmik ölçekte. Desen alfabesi σ<sub>p</sub> = min(σ, 30) alınır.</p>
+      </div>
+      <div class="result">
+        <p class="label">Molekülün kararı</p>
+        <p class="pick" id="pick">…</p>
+        <p class="why" id="why"></p>
+        <div class="bars" id="bars" role="list"></div>
+        <p class="hint">Çubuklar tahmini toplam süre (ms), logaritmik ölçek. Gri satırlar bu girdide uygulanamaz.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bulgu">
+  <div class="wrap">
+    <p class="eyebrow">Gerçek bulgu · tam GSM8K (1319 test × 7473 eğitim)</p>
+    <h2>Eğitim seti, test sorusunun kalıbını içeriyor</h2>
+    <div class="pair">
+      <figure class="q test">
+        <figcaption>test-0633 · test seti</figcaption>
+        <p><mark>Max</mark> bought stamps at the post office. Some of the stamps had a snowflake design, some had a truck design, and some had a rose design.
+          <mark>Max</mark> bought <mark>16</mark> snowflake stamps…</p>
+      </figure>
+      <figure class="q train">
+        <figcaption>train-0021 · eğitim seti</figcaption>
+        <p><mark>Bella</mark> bought stamps at the post office. Some of the stamps had a snowflake design, some had a truck design, and some had a rose design.
+          <mark>Bella</mark> bought <mark>11</mark> snowflake stamps…</p>
+      </figure>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Yöntem</th><th>Desen</th><th>Kirli test sorusu</th><th>Seçilen atom</th></tr></thead>
+      <tbody>
+        <tr><td>13 kelimelik n-gram (GPT-3)</td><td>46 281</td><td>test-0582, test-0603, test-0633</td><td>Wu-Manber</td></tr>
+        <tr><td>3 × 50 karakter (GPT-4)</td><td>3 926</td><td>test-0603, test-0633, test-0919</td><td>Wu-Manber</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">Veri: GSM8K (Cobbe ve ark. 2021, MIT lisansı). Ayrıntı: <a href="https://github.com/ilaydarslan/YZM327-odev3/blob/main/bench/results/contamination.md">bench/results/contamination.md</a></p>
+  </div>
+</section>
+
+<section id="dogrulama" class="mist">
+  <div class="wrap">
+    <p class="eyebrow">Kanıt · kalibrasyonda hiç görülmemiş 120 vaka</p>
+    <h2>Molekül, her sabit seçimden iyi</h2>
+    <div class="split">
+      <table class="tbl">
+        <thead><tr><th>Politika</th><th class="r">Ölçülen en hızlıyla aynı</th><th class="r">%10 içinde</th><th class="r">Toplam / en iyi</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>ExactMatch (auto)</td><td class="r">%92,5</td><td class="r">%95,0</td><td class="r">1,021</td></tr>
+          <tr><td>hep Wu-Manber</td><td class="r">%79,2</td><td class="r">%85,8</td><td class="r">1,158</td></tr>
+          <tr><td>hep Aho-Corasick</td><td class="r">%14,2</td><td class="r">%15,0</td><td class="r">8,688</td></tr>
+          <tr><td>Allmer 2016 kuralı</td><td class="r">%1,7</td><td class="r">%11,7</td><td class="r">9,283</td></tr>
+          <tr><td>hep Horspool</td><td class="r">%5,0</td><td class="r">%8,3</td><td class="r">15,947</td></tr>
+          <tr><td>hep KMP</td><td class="r">%0,0</td><td class="r">%0,0</td><td class="r">29,122</td></tr>
+        </tbody>
+      </table>
+      <div class="side">
+        <p class="num">1,014</p><p class="cap">yavaşlamanın geometrik ortalaması</p>
+        <p class="num">1,78×</p><p class="cap">en kötü vaka (val-103): Wu-Manber’in tablosu pahalı tahmin edildi</p>
+      </div>
+    </div>
+    <img class="fig" src="../docs/figures/sekil2_dogrulama.png" alt="Doğrulama vakalarında molekülün ve sabit politikaların yavaşlama oranları" loading="lazy">
+  </div>
+</section>
+
+<section id="tasarim">
+  <div class="wrap">
+    <p class="eyebrow">Yazılım mühendisliği · SOLID</p>
+    <h2>Tasarım desenleri</h2>
+    <div class="design">
+      <img class="fig" src="../docs/figures/sinif_diyagrami.png" alt="Sınıf diyagramı: Facade, Adapter, Strategy, Template Method, Registry ve dokuz atom" loading="lazy">
+      <ul class="chips">
+        <li><b>Strategy × 2</b><span>Atomlar → ExactMatch; desen çıkarıcılar → ContaminationDetector</span></li>
+        <li><b>Template Method</b><span>ExactSearchAtom.process(): iskelet sabit, alt sınıf yalnızca search() yazar</span></li>
+        <li><b>Factory Method + Registry</b><span>Yeni atom = tek satır kayıt; molekül değişmez (Açık/Kapalı ilkesi)</span></li>
+        <li><b>Facade</b><span>bin/ios.js ve detect(): tek çağrı</span></li>
+        <li><b>Adapter</b><span>JsonlFastaAdapter: yapay zekâ verisini (JSONL) docx’teki FASTA sözleşmesine çevirir</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="calistir" class="dark">
+  <div class="wrap">
+    <p class="eyebrow">Kendi bilgisayarında</p>
+    <h2>Tek komutla çalıştır</h2>
+    <p class="lead">Node.js 22 veya üstü yeterli, dış bağımlılık yok. Windows’ta <b>Komut İstemi (cmd)</b> kullan; PowerShell <code>&lt;</code> yönlendirmesini desteklemez.</p>
+    <div class="term">
+      <button class="copy" data-copy="t1">Kopyala</button>
+      <pre id="t1">node bin/ios.js contamination --benchmark tests/data/gsm8k_test_200.jsonl &lt; tests/data/gsm8k_train_1000.jsonl</pre>
+    </div>
+    <div class="term">
+      <button class="copy" data-copy="t2">Kopyala</button>
+      <pre id="t2">node bin/ios.js explain --patterns "how many" &lt; tests/data/gsm8k_train_1000.jsonl</pre>
+    </div>
+    <div class="term">
+      <button class="copy" data-copy="t3">Kopyala</button>
+      <pre id="t3">npm test</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>İlayda Arslan · Beyza Seray Seyrek</b> · YZM327, Ankara Üniversitesi Yapay Zeka ve Veri Mühendisliği</p>
+    <p class="hint">Sayılar repodaki <code>bench/results/</code> dosyalarından. Sunum modunda ← → ile ilerle, <b>N</b> notlar, <b>S</b> konuşmacı görünümü.</p>
+  </div>
+</footer>
+
+<script type="module" src="site.js"></script>
+</body>
+</html>

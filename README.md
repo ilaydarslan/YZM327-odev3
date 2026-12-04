@@ -78,6 +78,18 @@ for (const match of em.run(JsonlFastaAdapter.toEntries(belgeler))) { }   // JSON
 console.log(em.record); // { requested, selected, shape, estimates, why }
 ```
 
+## Site ve sunum
+
+**Canlı site:** https://ilaydarslan.github.io/YZM327-odev3/ (GitHub Pages, `main` dalından yayınlanır)
+
+- `site/`: proje sitesi. Özet, **molekülü dene** (kaydırıcılarla veri şeklini değiştirin; karar tarayıcıda projenin kendi
+  `ExactMatch.estimate()` koduyla hesaplanır), GSM8K bulgusu, doğrulama, tasarım desenleri, çalıştırma komutları.
+- `docs/sunum/`: **sunum modu** (10 slayt). ← → ilerle, **F** tam ekran, **N** konuşmacı notları,
+  **S** konuşmacı görünümü (ayrı pencerede süre, sıradaki slayt ve notlar; iki pencere birlikte ilerler), **P** PDF'ye yazdır.
+- `web/`: iş akışı editörü sitede de çalışır (sunucu gerekmez).
+
+Yerelde: `npm run editor`, sonra http://127.0.0.1:8080/site/
+
 ## İş akışı editörü (IoS tarzı)
 
 Tarayıcıda çalışan görsel editör: bileşenleri (veri, desen, normalize, ExactMatch, kirlenme dedektörü, sonuç) kutu olarak
